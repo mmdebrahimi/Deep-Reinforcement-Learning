@@ -6,6 +6,7 @@ import math
 import sys
 from itertools import combinations
 
+from actuator import overlap
 from design import BASE, BROKEN, Design, lewis_stresses
 
 # ---- pre-registered thresholds ---------------------------------------------------------------
@@ -46,7 +47,7 @@ def geometry(d: Design, g):
     for k, ang in enumerate(SWEEP_DEG):
         sun, planets, ring = g["plan"](ang)
         for p in planets:
-            worst_overlap = max(worst_overlap, (sun & p).area, (p & ring).area)
+            worst_overlap = max(worst_overlap, overlap(sun, p), overlap(p, ring))
             if k == 0:
                 gaps += [sun.distance_to(p), p.distance_to(ring)]
         if k == 0:
@@ -63,7 +64,7 @@ def geometry(d: Design, g):
         if (bba.max.X < bbb.min.X or bbb.max.X < bba.min.X or bba.max.Y < bbb.min.Y or bbb.max.Y < bba.min.Y
                 or bba.max.Z < bbb.min.Z or bbb.max.Z < bba.min.Z):
             continue
-        v = (sa & sb).volume
+        v = overlap(sa, sb)
         if v > worst:
             worst, pair = v, f"{a} x {b}"
     r["G4 3D interference"] = (worst <= VOL_MAX, f"worst {worst:.4f} mm^3 {pair}")
