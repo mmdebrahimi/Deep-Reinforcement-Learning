@@ -55,3 +55,41 @@ planets left un-phased (G1), zero flank clearance (G2).
 - Lewis is screening only. Printed-gear wear test (VOI #5) is the real gate: run the stage at
   assist-like duty and log the predict-then-reassess record.
 - Encoder magnet pocket and driver mount not modelled.
+
+## Results, 2026-11-28 (first full run of `check.py`)
+
+**PASS 14/14; broken versions caught 5/5.**
+
+| Check | Result |
+|---|---|
+| A1 ratio | 6.000:1 |
+| A4 planet tip gap | 10.46 mm |
+| A5 Lewis at 2.5 Nm motor peak | sun 13.8 / planet 11.2 / ring 9.2 MPa (Ft 96 N per mesh) |
+| A6 output | 13.5 Nm peak |
+| A7 tooth | 5.3 lines at the pitch circle |
+| G1 mesh overlap at 0° | 0.0000 mm² |
+| G2 minimum flank gap | 0.070 mm |
+| G3 sweep, 5 angles | worst 0.0066 mm² |
+| G4 3D interference | 0.0000 mm³ |
+| G5 standoff clearance | 5.09 mm |
+| G6 envelope | OD 138.0 mm (bolt flange), axial 47.0 mm |
+
+- **G3 note:** the overlap is nonzero but under threshold. It comes from the planet phase being sampled at
+  0.19° steps, not from the design. If the printed set binds anywhere, look here first.
+- **Caught by build:** "zero clearance" fails because no interference-free planet phase exists, so the model
+  refuses to assemble. That is a geometric catch, not an arithmetic one.
+
+Solid volumes (cm³): housing 146.7, carrier_front 103.2, carrier_rear 27.9, planet 23.2 ×3, sun 9.3.
+That is about 357 cm³ solid, or about 430 g at 100 % PA-CF. Real mass depends on walls and infill and is
+expected well below that. The slicer and print log will say.
+
+Outputs (`out/`): per-part STEP and STL (planet0 printed ×3), `gear_plane.png`, `section.png`.
+`assembly.step` is generated but not committed (4 MB).
+
+### Gaps found by looking at the section render
+1. The output bearing has a lower shoulder but nothing holds it from above. Add a retaining ring or clamp.
+2. Planet-bearing inner races need spacers or washers to the carrier plates. The 1 mm gaps are currently unfilled.
+3. The motor stator has no mount to the housing; the rear is open. Its bolt pattern and the rotor face are
+   placeholders, so **measure the bought motor first**.
+4. The carrier hub is a solid 70 mm block (103 cm³). Pocket it once the output interface (thigh/shank link) is known.
+5. No encoder magnet pocket or driver mount yet.
